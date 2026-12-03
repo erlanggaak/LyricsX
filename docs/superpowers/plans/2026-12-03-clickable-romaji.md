@@ -26,27 +26,31 @@ Files: LyricsXPackage/Sources/LyricsXFoundation/JapaneseRomanizer.swift;
 LyricsXPackage/Tests/LyricsXFoundationTests/JapaneseRomanizerTests.swift;
 Scripts/test-romaji.sh.
 Interface: JapaneseRomanizer.romanize(_:language:) -> String.
-- [ ] Write real tokenizer tests for the screenshot phrase, kana, Han-only ja,
+- [x] Write real tokenizer tests for the screenshot phrase, kana, Han-only ja,
 Chinese, English, mixed text, emoji, punctuation, whitespace, and empty input.
-- [ ] Run Scripts/test-romaji.sh; observe missing implementation failure.
-- [ ] Implement local Japanese tokenization and ASCII Latin output.
-- [ ] Run Scripts/test-romaji.sh; require all tests passing.
+- [x] Run Scripts/test-romaji.sh; observe missing implementation failure.
+- [x] Implement local Japanese tokenization and ASCII Latin output.
+- [x] Run Scripts/test-romaji.sh; require all tests passing.
 
 ### Task 2: Menu bar integration
 Files: LyricsX/Controller/MenuBarLyricsController.swift, LyricsX/Utility/Global.swift,
 LyricsX/Supporting Files/UserDefaults.plist, LyricsX/Component/AppDelegate.swift.
 Consumes Task 1; produces a checked menu toggle, immediate redraw, default single
 item, and custom-build updater isolation.
-- [ ] Add MenuBarLyricsRomajiEnabled preference, default true, and CombinedMenubarLyrics true.
-- [ ] Apply conversion only to displayed content and refresh on preference changes.
-- [ ] Add a menu toggle and keep placeholder/menu attachment behavior intact.
-- [ ] Disable upstream automatic updater only when the custom Info.plist flag is set.
-- [ ] Validate plists and compile the app in Task 3.
+- [x] Add MenuBarLyricsRomajiEnabled preference, default true, and CombinedMenubarLyrics true.
+- [x] Apply conversion only to displayed content and refresh on preference changes.
+- [x] Add a menu toggle and keep placeholder/menu attachment behavior intact.
+- [x] Disable upstream automatic updater only when the custom Info.plist flag is set.
+- [x] Validate plists and compile the app in Task 3.
 
 ### Task 3: Build and install
 Files: .github/workflows/custom-build.yml, documentation for personal builds.
-- [ ] Add manual CI build/test workflow without upstream signing credentials.
-- [ ] Review full diff, push the authorized custom branch, dispatch build.
-- [ ] Inspect CI tests and build result; download and verify artifact.
-- [ ] Back up installed app/preferences, install personal build, enable preferences.
-- [ ] Verify one menu item and click-to-open behavior on the Mac; document limits.
+- [x] Add manual CI build/test workflow without upstream signing credentials.
+- [x] Review full diff, push the authorized custom branch, dispatch build.
+- [x] Inspect CI tests and build result; download and verify artifact.
+- [x] Back up installed app/preferences, install personal build, enable preferences.
+- [x] Verify one menu item and click-to-open behavior on the Mac; document limits.
+
+## Verification
+
+Completed on 2026-12-03. CI run 47029517373 passed full Release build, 11 XCTest tests, and 21 smoke scenarios. Package checksum and deep signature verified locally. Installed in /Applications/LyricsX.app; combined-item and romaji preferences enabled. User confirmed romaji, no separate icon, and click-to-open menu. Final metadata was stamped 1.9.2 (10903000) and ad-hoc signature reverified without recompiling code. Original app and preferences retained.
