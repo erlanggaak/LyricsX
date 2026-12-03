@@ -32,6 +32,8 @@ jobs:
       - name: Mark personal build and package
         run: |
           app=build/DerivedData/Build/Products/Release/LyricsX.app
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 1.9.2' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleVersion 10903000' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Add :LyricsXPersonalBuild bool true' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Set :SUEnableAutomaticChecks false' "$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c 'Delete :SUFeedURL' "$app/Contents/Info.plist"
