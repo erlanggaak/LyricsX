@@ -1,0 +1,54 @@
+name: Personal Romaji Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [custom/clickable-romaji]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.app/Contents/Developer
+      LYRICSX_USE_LOCAL_DEPENDENCY: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Japanese readings
+        run: bash Scripts/test-romaji.sh
+      - name: Ensure Metal toolchain
+        run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+      - name: Build personal app
+        run: |
+          set -o pipefail
+          xcodebuild -project LyricsX.xcodeproj -scheme LyricsX -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build > build.log 2>&1 || { tail -100 build.log; exit 1; }
+      - name: Mark personal build and package
+        run: |
+          app=build/DerivedData/Build/Products/Release/LyricsX.app
+          /usr/libexec/PlistBuddy -c 'Add :LyricsXPersonalBuild bool true' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Set :SUEnableAutomaticChecks false' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Delete :SUFeedURL' "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Add :CFBundleGetInfoString string Personal Romaji Build' "$app/Contents/Info.plist"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" LyricsX-Romaji.zip
+          shasum -a 256 LyricsX-Romaji.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LyricsX-Romaji
+          path: |
+            LyricsX-Romaji.zip
+            SHA256SUMS
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log

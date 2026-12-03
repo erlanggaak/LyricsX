@@ -110,6 +110,7 @@ extension UserDefaults.DefaultsKeys {
     // Menu
     static let desktopLyricsEnabled = Key<Bool>("DesktopLyricsEnabled")
     static let menuBarLyricsEnabled = Key<Bool>("MenuBarLyricsEnabled")
+    static let menuBarLyricsRomajiEnabled = Key<Bool>("MenuBarLyricsRomajiEnabled")
     static let touchBarLyricsEnabled = Key<Bool>("TouchBarLyricsEnabled")
     static let menuBarPlaybackControlsEnabled = Key<Bool>("MenuBarPlaybackControlsEnabled")
     /// While paused, the menu bar shows its placeholder instead of the line.

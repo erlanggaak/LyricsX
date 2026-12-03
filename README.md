@@ -1,5 +1,30 @@
 # LyricsX
 
+## Personal Romaji build
+
+This branch extends MxIris LyricsX **1.9.2**, matching the installed application.
+It combines the menu bar icon and lyrics into one clickable item, and displays
+Japanese menu bar lyrics as romaji by default. Click the lyric to open the menu;
+toggle **Show Japanese lyrics as Romaji** to return to the original text.
+
+Conversion runs locally using the macOS Japanese dictionary. Original lyrics,
+timings, English text and other languages are preserved. This is a pronunciation
+aid, not a translation. Dictionary readings and word spacing can be imperfect,
+particularly for names, ambiguous kanji, and unusual song pronunciations.
+
+Run `bash Scripts/test-romaji.sh` for converter tests. The **Personal Romaji Build**
+GitHub Actions workflow builds a personal app ZIP without upstream signing
+credentials. It is ad-hoc signed, has no Apple notarization, and intentionally
+disables upstream app updates so they cannot replace the customization. Apple
+services that require Developer ID/provisioning (such as iCloud and widgets) are
+not guaranteed in a personal build. macOS may request music-player automation
+permission again after replacement.
+
+For an existing installation, enable **Combine menubar icon with menubar lyrics**
+in Preferences → Lab, or set `CombinedMenubarLyrics` to `true` in the app's
+preferences. The custom build also defaults `MenuBarLyricsRomajiEnabled` to `true`.
+Keep the previous application as a backup before replacing it.
+
 > [!IMPORTANT]  
 > This is the version of LyricsX that I personally maintain. The original author seems to have stopped maintaining it. I will fix some remaining bugs and add some new features in my spare time.
 

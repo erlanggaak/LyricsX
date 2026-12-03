@@ -3,6 +3,12 @@ import Foundation
 /// What the menu bar's lyric line shows for the lyrics on screen and the state
 /// of playback.
 public enum MenuBarLyricsLinePolicy {
+    /// A blank timed line marks an instrumental gap. Keep the menu reachable
+    /// without leaving the previous lyric visible throughout the gap.
+    public static func nonemptyText(_ text: String, placeholder: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? placeholder : text
+    }
+
     public enum Display: Equatable, Sendable {
         /// The text the line starts with, before there are any lyrics.
         case placeholder

@@ -22,6 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     @IBOutlet var statusBarMenu: NSMenu!
 
     private lazy var updateController = SPUStandardUpdaterController(updaterDelegate: self, userDriverDelegate: self)
+    private var isPersonalBuild: Bool { Bundle.main.object(forInfoDictionaryKey: "LyricsXPersonalBuild") as? Bool == true }
 
     var firstLaunchForShouldHanlderReopen: Bool = true
 
@@ -136,13 +137,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             sharedDefaults[.preferredPlayerIndex] = change.newValue
         }
 
-        updateController.updater.checkForUpdatesInBackground()
+        if !isPersonalBuild {
+            updateController.updater.checkForUpdatesInBackground()
+        }
 
         // Flipping the beta toggle should take effect immediately. Sparkle
         // re-evaluates allowedChannels(for:) on every feed parse, so kicking
         // a background check is enough — no feed-URL swap required.
         observeDefaults(key: .receiveBetaUpdates, options: [.new]) { [weak self] _, _ in
-            self?.updateController.updater.checkForUpdatesInBackground()
+            guard let self, !self.isPersonalBuild else { return }
+            self.updateController.updater.checkForUpdatesInBackground()
         }
 
         observeDefaults(key: .touchBarLyricsEnabled, options: [.new, .initial]) { _, change in
@@ -221,6 +225,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
+        case #selector(checkUpdateAction(_:))?:
+            return !isPersonalBuild
         case #selector(writeToiTunes(_:))?:
             return selectedPlayer.name == .appleMusic && AppController.shared.currentLyrics != nil
         case #selector(searchLyrics(_:))?:
@@ -284,6 +290,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     }
 
     @IBAction func checkUpdateAction(_ sender: Any) {
+        guard !isPersonalBuild else { return }
         updateController.checkForUpdates(sender)
     }
 

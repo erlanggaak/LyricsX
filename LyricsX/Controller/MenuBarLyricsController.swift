@@ -25,6 +25,15 @@ final class MenuBarLyricsController {
     private var buttonImage = #imageLiteral(resourceName: "status_bar_icon")
     private var buttonlength: CGFloat = 30
 
+    private lazy var romajiMenuItem: NSMenuItem = {
+        let item = NSMenuItem(
+            title: NSLocalizedString("Show Japanese lyrics as Romaji", comment: "Menu bar romanization toggle"),
+            action: #selector(toggleRomaji), keyEquivalent: ""
+        )
+        item.target = self
+        return item
+    }()
+
     /// `MenuBarMarqueeLabel` from macOS 26 on, where the menu bar shows the
     /// item through snapshots and an `NSTextField` in it keeps them coming
     /// forever; MarqueeLabel's text field before that, where it is fine.
@@ -133,6 +142,7 @@ final class MenuBarLyricsController {
             .store(in: &cancelBag)
         defaults.publisher(for: [
             .menuBarLyricsEnabled,
+            .menuBarLyricsRomajiEnabled,
             .combinedMenubarLyrics,
             .hideMenuBarItems,
             .menuBarPlaybackControlsEnabled,
@@ -166,6 +176,12 @@ final class MenuBarLyricsController {
             }
             .store(in: &cancelBag)
         defaults.publisher(for: [.menuBarHidesLyricsWhenPaused])
+            .receive(on: DispatchQueue.lyricsDisplay)
+            .sink { [weak self] _ in
+                self?.showLyricsLine(isPlaying: selectedPlayer.playbackState.isPlaying)
+            }
+            .store(in: &cancelBag)
+        defaults.publisher(for: [.menuBarLyricsRomajiEnabled])
             .receive(on: DispatchQueue.lyricsDisplay)
             .sink { [weak self] _ in
                 self?.showLyricsLine(isPlaying: selectedPlayer.playbackState.isPlaying)
@@ -297,6 +313,12 @@ final class MenuBarLyricsController {
         if let converter = ChineseConverter.shared, lyrics.metadata.language?.hasPrefix("zh") == true {
             newScreenLyrics = converter.convert(newScreenLyrics)
         }
+        if defaults[.menuBarLyricsRomajiEnabled] {
+            newScreenLyrics = JapaneseRomanizer.romanize(newScreenLyrics, language: lyrics.metadata.language)
+        }
+        newScreenLyrics = MenuBarLyricsLinePolicy.nonemptyText(
+            newScreenLyrics, placeholder: MenuBarLyricsController.defaultLyric
+        )
         if newScreenLyrics == screenLyrics.lyrics {
             return
         }
@@ -312,6 +334,7 @@ final class MenuBarLyricsController {
     }
 
     @objc private func updateStatusItems() {
+        romajiMenuItem.state = defaults[.menuBarLyricsRomajiEnabled] ? .on : .off
         guard !defaults[.hideMenuBarItems] else {
             contentStackView.removeFromSuperview()
             iconStatusItem = nil
@@ -384,6 +407,10 @@ final class MenuBarLyricsController {
     }
 
     private func setupStatusItemMenu() {
+        if let menu = statusBarMenu, !menu.items.contains(romajiMenuItem) {
+            menu.insertItem(romajiMenuItem, at: 0)
+            menu.insertItem(.separator(), at: 1)
+        }
         if defaults[.combinedMenubarLyrics] {
             if defaults[.menuBarLyricsEnabled] {
                 lyricStatusItem?.menu = statusBarMenu
@@ -393,6 +420,10 @@ final class MenuBarLyricsController {
         } else {
             iconStatusItem?.menu = statusBarMenu
         }
+    }
+
+    @objc private func toggleRomaji() {
+        defaults[.menuBarLyricsRomajiEnabled].toggle()
     }
 }
 
